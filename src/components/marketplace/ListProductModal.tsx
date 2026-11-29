@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { generateSquareThumbnail } from '@/utils/image';
+import { CRAFTS } from '@/lib/crafts';
 
 interface ListProductModalProps {
   isOpen: boolean;
@@ -25,7 +26,13 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
-  const [condition, setCondition] = useState<'new' | 'used'>('new');
+  const [craft, setCraft] = useState<string>(CRAFTS[0]);
+  const [makingStory, setMakingStory] = useState('');
+  const [hours, setHours] = useState('');
+  const [materials, setMaterials] = useState('');
+  const [dimensions, setDimensions] = useState('');
+  const [originRegion, setOriginRegion] = useState('');
+  const [quantity, setQuantity] = useState('1');
   const [city, setCity] = useState('');
   const [country, setCountry] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -39,7 +46,8 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
   };
 
   const reset = () => {
-    setTitle(''); setDescription(''); setPrice(''); setCategory(CATEGORIES[0]); setCondition('new');
+    setTitle(''); setDescription(''); setPrice(''); setCategory(CATEGORIES[0]); setCraft(CRAFTS[0]);
+    setMakingStory(''); setHours(''); setMaterials(''); setDimensions(''); setOriginRegion(''); setQuantity('1');
     setCity(''); setCountry(''); setTagsInput(''); setImages([]);
   };
 
@@ -70,7 +78,14 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
           description,
           price_cents: priceCents,
           category,
-          condition,
+          condition: 'new',
+          craft,
+          making_story: makingStory || null,
+          hours_of_work: hours ? parseInt(hours, 10) : null,
+          materials: materials || null,
+          dimensions: dimensions || null,
+          origin_region: originRegion || null,
+          quantity_available: Math.max(1, parseInt(quantity, 10) || 1),
           location_city: city,
           location_country: country,
           tags,
@@ -156,7 +171,7 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
 
   return (
     <Dialog open={isOpen} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>List a Product</DialogTitle>
         </DialogHeader>
@@ -182,14 +197,37 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
                 </Select>
               </div>
               <div>
-                <Label>Condition</Label>
-                <Select value={condition} onValueChange={(v: any) => setCondition(v)}>
+                <Label>Craft</Label>
+                <Select value={craft} onValueChange={setCraft}>
                   <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="new">New</SelectItem>
-                    <SelectItem value="used">Used</SelectItem>
+                    {CRAFTS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Hours of work</Label>
+                <Input type="number" min="0" value={hours} onChange={(e) => setHours(e.target.value)} />
+              </div>
+              <div>
+                <Label>Quantity (1 = one-of-a-kind)</Label>
+                <Input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <Label>Materials</Label>
+              <Input value={materials} onChange={(e) => setMaterials(e.target.value)} placeholder="e.g. wool, silk thread, silver" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Dimensions</Label>
+                <Input value={dimensions} onChange={(e) => setDimensions(e.target.value)} placeholder="e.g. 120 x 80 cm" />
+              </div>
+              <div>
+                <Label>Origin region</Label>
+                <Input value={originRegion} onChange={(e) => setOriginRegion(e.target.value)} placeholder="e.g. Kabylie" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -227,7 +265,11 @@ export const ListProductModal = ({ isOpen, onClose, onCreated }: ListProductModa
             </div>
             <div>
               <Label>Description</Label>
-              <Textarea rows={8} value={description} onChange={(e) => setDescription(e.target.value)} />
+              <Textarea rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+            <div>
+              <Label>Making story</Label>
+              <Textarea rows={5} value={makingStory} onChange={(e) => setMakingStory(e.target.value)} placeholder="How was this piece made, and by whom?" />
             </div>
           </div>
         </div>

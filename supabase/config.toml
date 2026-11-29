@@ -2,3 +2,9 @@ project_id = "tatsijulcgjpadcjnalv"
 
 [functions.messages]
 verify_jwt = true
+
+[functions.create-order-checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false

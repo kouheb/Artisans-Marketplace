@@ -22,7 +22,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       </div>
       <div className="flex items-center justify-between mb-1">
         <h3 className="font-medium line-clamp-1">{product.title}</h3>
-        <Badge variant="secondary" className="capitalize">{product.condition}</Badge>
+        {(product.quantity_available ?? 1) < 1 ? <Badge variant="destructive">Sold</Badge> : product.craft ? <Badge variant="secondary">{product.craft}</Badge> : null}
       </div>
       <div className="text-sm text-gray-500 mb-2">{product.location_city || ''}{product.location_city && product.location_country ? ', ' : ''}{product.location_country || ''}</div>
       <div className="flex items-center justify-between">

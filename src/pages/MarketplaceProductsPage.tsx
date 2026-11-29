@@ -9,6 +9,7 @@ import { ProductCard } from '@/components/marketplace/ProductCard';
 import { ListProductModal } from '@/components/marketplace/ListProductModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { CRAFTS } from '@/lib/crafts';
 
 const PAGE_SIZE = 12;
 const CATEGORIES = ['All', 'Fashion', 'Electronics', 'Home', 'Art', 'Sports'];
@@ -18,7 +19,8 @@ export const MarketplaceProductsPage = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
-  const [condition, setCondition] = useState<'all' | 'new' | 'used'>('all');
+  const [craft, setCraft] = useState('All');
+  const [materials, setMaterials] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -33,10 +35,12 @@ export const MarketplaceProductsPage = () => {
     try {
       let q = supabase.from('marketplace_listings').select('*').eq('status', 'approved');
       if (category !== 'All') q = q.eq('category', category);
-      if (condition !== 'all') q = q.eq('condition', condition);
+      if (craft !== 'All') q = q.eq('craft', craft);
+      if (materials.trim()) q = q.ilike('materials', `%${materials.trim().replace(/[%,()]/g, '')}%`);
       if (minPrice) q = q.gte('price_cents', Math.round(parseFloat(minPrice) * 100));
       if (maxPrice) q = q.lte('price_cents', Math.round(parseFloat(maxPrice) * 100));
-      if (query) q = q.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
+      const qs = query.trim().replace(/[%,()]/g, '');
+      if (qs) q = q.or(`title.ilike.%${qs}%,description.ilike.%${qs}%,making_story.ilike.%${qs}%`);
 
       const from = reset ? 0 : page * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
@@ -108,11 +112,12 @@ export const MarketplaceProductsPage = () => {
                   </Button>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant={condition === 'all' ? 'default' : 'outline'} onClick={() => setCondition('all')}>All</Button>
-                <Button size="sm" variant={condition === 'new' ? 'default' : 'outline'} onClick={() => setCondition('new')}>New</Button>
-                <Button size="sm" variant={condition === 'used' ? 'default' : 'outline'} onClick={() => setCondition('used')}>Used</Button>
+              <div className="flex flex-wrap gap-2">
+                {['All', ...CRAFTS].map(c => (
+                  <Button key={c} size="sm" variant={craft === c ? 'default' : 'outline'} onClick={() => setCraft(c)}>{c}</Button>
+                ))}
               </div>
+              <Input placeholder="Materials (e.g. silver, wool)" value={materials} onChange={(e) => setMaterials(e.target.value)} />
               <div className="flex items-center gap-2">
                 <Input placeholder="Min $" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
                 <span>-</span>

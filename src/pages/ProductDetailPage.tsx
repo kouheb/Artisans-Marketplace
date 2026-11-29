@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { toast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { computeFees, DEFAULT_SETTINGS, PlatformSettings } from '@/lib/fees';
+import { formatUSD } from '@/lib/crafts';
 
 export const ProductDetailPage = () => {
   const { id } = useParams();
@@ -13,6 +16,9 @@ export const ProductDetailPage = () => {
   const [product, setProduct] = useState<any | null>(null);
   const [images, setImages] = useState<any[]>([]);
   const [seller, setSeller] = useState<any | null>(null);
+  const [settings, setSettings] = useState<PlatformSettings>(DEFAULT_SETTINGS);
+  const [buying, setBuying] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const run = async () => {
@@ -36,12 +42,11 @@ export const ProductDetailPage = () => {
         .order('position', { ascending: true });
       setImages(imgs || []);
 
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('id, display_name, full_name, email, avatar_url')
-        .eq('id', listing.seller_id)
-        .maybeSingle();
-      setSeller(prof || null);
+      const { data: prof } = await supabase.rpc('get_public_profile', { profile_id: listing.seller_id });
+      setSeller(Array.isArray(prof) ? prof[0] || null : prof || null);
+
+      const { data: ps } = await supabase.from('platform_settings').select('*').maybeSingle();
+      if (ps) setSettings(ps as any);
     };
     run();
   }, [id]);
@@ -55,6 +60,19 @@ export const ProductDetailPage = () => {
     navigate(`/messaging?userId=${product.seller_id}`);
   };
 
+  const handleBuy = async () => {
+    if (!user) { navigate('/auth'); return; }
+    setBuying(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-order-checkout', { body: { listing_id: product.id } });
+      if (error || data?.error) throw new Error(data?.error || error?.message);
+      window.location.href = data.url;
+    } catch (e: any) {
+      toast({ title: 'Checkout failed', description: e.message, variant: 'destructive' });
+      setBuying(false);
+    }
+  };
+
   if (!product) return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       <Button variant="ghost" onClick={handleBack}>Back</Button>
@@ -63,6 +81,9 @@ export const ProductDetailPage = () => {
   );
 
   const price = (product.price_cents || 0) / 100;
+  const fees = computeFees(product.price_cents || 0, settings);
+  const soldOut = (product.quantity_available ?? 1) < 1;
+  const isOwner = user?.id === product.seller_id;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -88,23 +109,53 @@ export const ProductDetailPage = () => {
             <div>
               <h1 className="text-3xl font-bold text-gray-900">{product.title}</h1>
               <div className="flex items-center gap-2 mt-2">
-                <Badge variant="secondary" className="capitalize">{product.condition}</Badge>
+                {soldOut && <Badge variant="destructive">Sold</Badge>}
+                {product.craft && <Badge variant="secondary">{product.craft}</Badge>}
                 <span className="text-gray-500">{product.category}</span>
               </div>
             </div>
             <div className="text-3xl font-semibold">${price.toFixed(2)}</div>
+            <div className="text-sm text-muted-foreground">+ {formatUSD(fees.shipping_cents)} shipping</div>
+            <div className="rounded-md bg-accent/40 p-3 text-sm">
+              {formatUSD(fees.impact_fee_cents)} of this purchase goes to artisan programs
+            </div>
             <div className="text-gray-700 whitespace-pre-line">{product.description || 'No description provided.'}</div>
+            {product.making_story && (
+              <Card className="p-4">
+                <h2 className="font-semibold mb-2">The making story</h2>
+                <p className="whitespace-pre-line text-muted-foreground">{product.making_story}</p>
+              </Card>
+            )}
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              {product.hours_of_work != null && <div><dt className="text-muted-foreground">Hours of work</dt><dd className="font-medium">{product.hours_of_work} h</dd></div>}
+              {product.materials && <div><dt className="text-muted-foreground">Materials</dt><dd className="font-medium">{product.materials}</dd></div>}
+              {product.dimensions && <div><dt className="text-muted-foreground">Dimensions</dt><dd className="font-medium">{product.dimensions}</dd></div>}
+              {product.origin_region && <div><dt className="text-muted-foreground">Origin</dt><dd className="font-medium">{product.origin_region}</dd></div>}
+              <div><dt className="text-muted-foreground">Availability</dt><dd className="font-medium">{soldOut ? 'Sold' : product.quantity_available === 1 ? 'One of a kind' : `${product.quantity_available} available`}</dd></div>
+            </dl>
             <div className="text-gray-500">{product.location_city || ''}{product.location_city && product.location_country ? ', ' : ''}{product.location_country || ''}</div>
             <div className="flex flex-wrap gap-2">
               {(product.tags || []).map((t: string) => <Badge key={t} variant="outline">{t}</Badge>)}
             </div>
             <div className="flex gap-3">
-              <Button onClick={handleMessageSeller}>Message Seller</Button>
+              {!isOwner && (
+                <Button size="lg" onClick={handleBuy} disabled={soldOut || buying}>
+                  {soldOut ? 'Sold' : buying ? 'Redirecting...' : 'Buy now'}
+                </Button>
+              )}
+              <Button size="lg" variant="outline" onClick={handleMessageSeller}>Message Seller</Button>
             </div>
             {seller && (
               <Card className="p-4">
                 <div className="text-sm text-gray-500 mb-1">Seller</div>
-                <div className="font-medium">{seller.display_name || seller.full_name || seller.email}</div>
+                <div className="flex items-center gap-3">
+                  {seller.avatar_url ? <img src={seller.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" /> : <div className="h-10 w-10 rounded-full bg-muted" />}
+                  <div>
+                    <div className="font-medium">{seller.display_name || seller.full_name || seller.username || 'Artisan'}</div>
+                    {seller.region && <div className="text-sm text-muted-foreground">{seller.region}</div>}
+                  </div>
+                </div>
+                {seller.bio && <p className="text-sm text-muted-foreground mt-2 line-clamp-3">{seller.bio}</p>}
               </Card>
             )}
           </div>

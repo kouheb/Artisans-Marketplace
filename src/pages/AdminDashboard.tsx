@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PlatformSettingsCard } from "@/components/admin/PlatformSettingsCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Users, 
@@ -319,6 +320,7 @@ const AdminDashboard = () => {
 
           <TabsContent value="settings">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <PlatformSettingsCard />
               <Card className="p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">System Configuration</h3>
                 <div className="space-y-4">
