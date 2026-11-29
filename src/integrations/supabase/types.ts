@@ -562,15 +562,23 @@ export type Database = {
           approved_by: string | null
           category: string
           condition: string
+          craft: string | null
           created_at: string
           description: string | null
+          dimensions: string | null
           featured: boolean | null
+          hours_of_work: number | null
           id: string
+          is_edition: boolean
           location_city: string | null
           location_country: string | null
+          making_story: string | null
+          materials: string | null
+          origin_region: string | null
           price_cents: number
           primary_image_url: string | null
           primary_thumbnail_url: string | null
+          quantity_available: number
           rejection_reason: string | null
           seller_id: string
           status: string
@@ -584,15 +592,23 @@ export type Database = {
           approved_by?: string | null
           category: string
           condition: string
+          craft?: string | null
           created_at?: string
           description?: string | null
+          dimensions?: string | null
           featured?: boolean | null
+          hours_of_work?: number | null
           id?: string
+          is_edition?: boolean
           location_city?: string | null
           location_country?: string | null
+          making_story?: string | null
+          materials?: string | null
+          origin_region?: string | null
           price_cents: number
           primary_image_url?: string | null
           primary_thumbnail_url?: string | null
+          quantity_available?: number
           rejection_reason?: string | null
           seller_id: string
           status?: string
@@ -606,15 +622,23 @@ export type Database = {
           approved_by?: string | null
           category?: string
           condition?: string
+          craft?: string | null
           created_at?: string
           description?: string | null
+          dimensions?: string | null
           featured?: boolean | null
+          hours_of_work?: number | null
           id?: string
+          is_edition?: boolean
           location_city?: string | null
           location_country?: string | null
+          making_story?: string | null
+          materials?: string | null
+          origin_region?: string | null
           price_cents?: number
           primary_image_url?: string | null
           primary_thumbnail_url?: string | null
+          quantity_available?: number
           rejection_reason?: string | null
           seller_id?: string
           status?: string
@@ -705,6 +729,113 @@ export type Database = {
           type?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          amount_cents: number
+          buyer_id: string
+          cancelled_at: string | null
+          created_at: string
+          delivered_at: string | null
+          id: string
+          impact_fee_cents: number
+          listing_id: string
+          listing_title: string | null
+          paid_at: string | null
+          platform_fee_cents: number
+          seller_id: string
+          seller_net_cents: number
+          shipped_at: string | null
+          shipping_address: Json | null
+          shipping_cents: number
+          shipping_name: string | null
+          status: string
+          stripe_session_id: string | null
+          tracking_number: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          buyer_id: string
+          cancelled_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          impact_fee_cents?: number
+          listing_id: string
+          listing_title?: string | null
+          paid_at?: string | null
+          platform_fee_cents?: number
+          seller_id: string
+          seller_net_cents?: number
+          shipped_at?: string | null
+          shipping_address?: Json | null
+          shipping_cents?: number
+          shipping_name?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          tracking_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          buyer_id?: string
+          cancelled_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          impact_fee_cents?: number
+          listing_id?: string
+          listing_title?: string | null
+          paid_at?: string | null
+          platform_fee_cents?: number
+          seller_id?: string
+          seller_net_cents?: number
+          shipped_at?: string | null
+          shipping_address?: Json | null
+          shipping_cents?: number
+          shipping_name?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          tracking_number?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_settings: {
+        Row: {
+          created_at: string
+          flat_shipping_cents: number
+          id: boolean
+          impact_fee_percent: number
+          platform_fee_percent: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          flat_shipping_cents?: number
+          id?: boolean
+          impact_fee_percent?: number
+          platform_fee_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          flat_shipping_cents?: number
+          id?: boolean
+          impact_fee_percent?: number
+          platform_fee_percent?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1028,6 +1159,10 @@ export type Database = {
       _generate_certificate_code: { Args: never; Returns: string }
       can_access_course: { Args: { _course_id: string }; Returns: boolean }
       can_edit_course: { Args: { _course_id: string }; Returns: boolean }
+      confirm_order_delivered: {
+        Args: { _order_id: string }
+        Returns: undefined
+      }
       get_public_profile: {
         Args: { profile_id: string }
         Returns: {
@@ -1049,6 +1184,18 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_order_paid: {
+        Args: {
+          _session_id: string
+          _shipping_address: Json
+          _shipping_name: string
+        }
+        Returns: undefined
+      }
+      mark_order_shipped: {
+        Args: { _order_id: string; _tracking: string }
+        Returns: undefined
       }
       search_profiles: {
         Args: { limit_count?: number; q: string }
