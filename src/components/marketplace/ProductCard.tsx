@@ -1,7 +1,6 @@
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { formatUSD } from '@/lib/crafts';
+import { HeritageMotif, seedFrom } from '@/components/heritage/HeritageMotif';
 
 interface ProductCardProps {
   product: any;
@@ -9,26 +8,25 @@ interface ProductCardProps {
 
 export const ProductCard = ({ product }: ProductCardProps) => {
   const navigate = useNavigate();
-  const price = (product.price_cents || 0) / 100;
+  const soldOut = (product.quantity_available ?? 1) < 1;
+  const place = [product.origin_region || product.location_city, product.location_country].filter(Boolean).join(', ');
 
   return (
-    <Card className="p-3 hover:shadow-md transition cursor-pointer" onClick={() => navigate(`/marketplace/product/${product.id}`)}>
-      <div className="w-full aspect-square bg-gray-100 rounded mb-3 overflow-hidden">
+    <button type="button" className="group text-left w-full" onClick={() => navigate(`/marketplace/product/${product.id}`)}>
+      <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-muted">
         {product.primary_thumbnail_url ? (
-          <img src={product.primary_thumbnail_url} alt={`${product.title} thumbnail`} className="w-full h-full object-cover" loading="lazy" />
+          <img src={product.primary_thumbnail_url} alt={product.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" loading="lazy" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">No Image</div>
+          <HeritageMotif seed={seedFrom(product.id || product.title || 'piece')} className="w-full h-full transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
         )}
+        {soldOut && <span className="absolute top-3 left-3 rounded-full bg-brand-madder text-white text-xs font-bold px-2.5 py-1">Sold</span>}
+        {!soldOut && product.is_edition && <span className="absolute top-3 left-3 rounded-full bg-brand-saffron text-[#1a1300] text-xs font-bold px-2.5 py-1">Edition</span>}
       </div>
-      <div className="flex items-center justify-between mb-1">
-        <h3 className="font-medium line-clamp-1">{product.title}</h3>
-        {(product.quantity_available ?? 1) < 1 ? <Badge variant="destructive">Sold</Badge> : product.craft ? <Badge variant="secondary">{product.craft}</Badge> : null}
+      <h3 className="mt-3 text-xl font-semibold leading-tight line-clamp-2">{product.title}</h3>
+      <div className="mt-1 flex items-baseline justify-between gap-3">
+        <span className="text-sm text-muted-foreground truncate">{[product.craft, place].filter(Boolean).join(' · ') || 'Handmade'}</span>
+        <span className="font-bold whitespace-nowrap">{formatUSD(product.price_cents)}</span>
       </div>
-      <div className="text-sm text-gray-500 mb-2">{product.location_city || ''}{product.location_city && product.location_country ? ', ' : ''}{product.location_country || ''}</div>
-      <div className="flex items-center justify-between">
-        <div className="text-lg font-semibold">${price.toFixed(2)}</div>
-        <Button size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/marketplace/product/${product.id}`); }}>View</Button>
-      </div>
-    </Card>
+    </button>
   );
 };

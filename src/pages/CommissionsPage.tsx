@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { formatUSD } from '@/lib/crafts';
+import { StoreHeader } from '@/components/heritage/StoreHeader';
 import { ArrowLeft, Check } from 'lucide-react';
 
 // Typed client doesn't know the new commission tables until types are regenerated.
@@ -214,11 +215,12 @@ export const CommissionsPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <StoreHeader />
       <div className="max-w-4xl mx-auto px-4 py-6">
         <Button variant="ghost" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/marketplace'))} className="mb-4">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back
         </Button>
-        <h1 className="text-3xl font-bold mb-2">Commissions</h1>
+        <h1 className="text-5xl font-semibold mb-2">Commissions</h1>
         <p className="text-muted-foreground mb-6">Brief, quote, deposit, progress updates, delivery.</p>
         <Tabs defaultValue={params.get('tab') === 'artisan' ? 'artisan' : 'patron'}>
           <TabsList>
