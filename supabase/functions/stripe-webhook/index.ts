@@ -16,7 +16,19 @@ Deno.serve(async (req) => {
 
   if (event.type === "checkout.session.completed") {
     const s = event.data.object as Stripe.Checkout.Session;
-    if (s.payment_status === "paid") {
+    const kind = s.metadata?.kind;
+    if (s.payment_status === "paid" && kind === "commission_deposit") {
+      const ship = s.shipping_details;
+      const { error } = await admin.rpc("mark_commission_deposit_paid", {
+        _session_id: s.id,
+        _shipping_name: ship?.name ?? null,
+        _shipping_address: ship?.address ?? null,
+      });
+      if (error) { console.error(error); return new Response("DB error", { status: 500 }); }
+    } else if (s.payment_status === "paid" && kind === "commission_balance") {
+      const { error } = await admin.rpc("mark_commission_balance_paid", { _session_id: s.id });
+      if (error) { console.error(error); return new Response("DB error", { status: 500 }); }
+    } else if (s.payment_status === "paid") {
       const ship = s.shipping_details;
       const { error } = await admin.rpc("mark_order_paid", {
         _session_id: s.id,
