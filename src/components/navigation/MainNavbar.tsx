@@ -64,6 +64,7 @@ export const MainNavbar = ({ onMenuToggle, onCreateClick, onTabChange }: MainNav
         <div className="flex items-center gap-3">
           <Button variant="ghost" onClick={() => navigate('/marketplace')} className="text-gray-700 hover:text-black">Marketplace</Button>
           <Button variant="ghost" onClick={() => navigate('/orders')} className="text-gray-700 hover:text-black">Orders</Button>
+          <Button variant="ghost" onClick={() => navigate('/commissions')} className="text-gray-700 hover:text-black">Commissions</Button>
           <LanguageSelector />
           {isAuthenticated ? (
             <UserDropdown onCreateClick={onCreateClick} onTabChange={onTabChange} />

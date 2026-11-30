@@ -35,6 +35,7 @@ import { ProductDetailPage } from "./pages/ProductDetailPage";
 import { queryClient } from "@/lib/queryClient";
 import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import { OrdersPage } from "./pages/OrdersPage";
+import { CommissionsPage } from "./pages/CommissionsPage";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -100,6 +101,11 @@ const App = () => (
                 <Route path="/orders" element={
                   <ProtectedRoute>
                     <OrdersPage />
+                  </ProtectedRoute>
+                } />
+                <Route path="/commissions" element={
+                  <ProtectedRoute>
+                    <CommissionsPage />
                   </ProtectedRoute>
                 } />
                 {/* Analytics Dashboard */}

@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { computeFees, DEFAULT_SETTINGS, PlatformSettings } from '@/lib/fees';
 import { formatUSD } from '@/lib/crafts';
+import { CommissionRequestDialog } from '@/components/commissions/CommissionRequestDialog';
 
 export const ProductDetailPage = () => {
   const { id } = useParams();
@@ -137,13 +138,21 @@ export const ProductDetailPage = () => {
             <div className="flex flex-wrap gap-2">
               {(product.tags || []).map((t: string) => <Badge key={t} variant="outline">{t}</Badge>)}
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {!isOwner && (
                 <Button size="lg" onClick={handleBuy} disabled={soldOut || buying}>
                   {soldOut ? 'Sold' : buying ? 'Redirecting...' : 'Buy now'}
                 </Button>
               )}
               <Button size="lg" variant="outline" onClick={handleMessageSeller}>Message Seller</Button>
+              {!isOwner && (
+                <CommissionRequestDialog
+                  artisanId={product.seller_id}
+                  artisanName={seller ? (seller.display_name || seller.full_name || seller.username) : undefined}
+                  listingId={product.id}
+                  listingTitle={product.title}
+                />
+              )}
             </div>
             {seller && (
               <Card className="p-4">
