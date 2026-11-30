@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { formatUSD } from '@/lib/crafts';
+import { StoreHeader } from '@/components/heritage/StoreHeader';
 import { ArrowLeft, Check } from 'lucide-react';
 
 const STEPS = ['pending', 'paid', 'shipped', 'delivered'] as const;
@@ -94,11 +95,12 @@ export const OrdersPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <StoreHeader />
       <div className="max-w-4xl mx-auto px-4 py-6">
         <Button variant="ghost" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/marketplace'))} className="mb-4">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back
         </Button>
-        <h1 className="text-3xl font-bold mb-6">Orders</h1>
+        <h1 className="text-5xl font-semibold mb-6">Orders</h1>
         <Tabs defaultValue={params.get('tab') === 'sales' ? 'sales' : 'purchases'}>
           <TabsList>
             <TabsTrigger value="purchases">My purchases ({visiblePurchases.length})</TabsTrigger>

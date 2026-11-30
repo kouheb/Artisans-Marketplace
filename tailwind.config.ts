@@ -18,7 +18,18 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+				sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+			},
 			colors: {
+				brand: {
+					indigo: 'hsl(var(--indigo))',
+					deep: 'hsl(var(--indigo-deep))',
+					saffron: 'hsl(var(--saffron))',
+					madder: 'hsl(var(--madder))',
+					ivory: 'hsl(var(--ivory))',
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
